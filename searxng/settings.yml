@@ -1,0 +1,26 @@
+# Minimal SearXNG override. Two settings here are load-bearing:
+#   search.formats must include `json`  -> stock SearXNG serves HTML only and
+#                                          your scraper gets a 403 without it
+#   server.limiter must be false        -> the bot-detection limiter blocks
+#                                          programmatic requests
+use_default_settings: true
+
+server:
+  # CHANGE THIS before running: openssl rand -hex 32
+  secret_key: "CHANGE_ME_openssl_rand_hex_32"
+  limiter: false
+  image_proxy: false
+
+search:
+  safe_search: 0
+  formats:
+    - html
+    - json
+
+engines:
+  - name: google
+    disabled: false
+  - name: duckduckgo
+    disabled: false
+  - name: bing
+    disabled: false

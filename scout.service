@@ -1,0 +1,18 @@
+[Unit]
+Description=Parks & Rec Scout (SearXNG + local Qwen)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Adjust User and paths to match the DGX.
+User=youruser
+WorkingDirectory=/home/youruser/dgx-agent-swarm
+ExecStart=/home/youruser/dgx-agent-swarm/.venv/bin/python scout.py --config scout_config.yaml
+Restart=always
+RestartSec=30
+StandardOutput=append:/home/youruser/dgx-agent-swarm/scout.log
+StandardError=append:/home/youruser/dgx-agent-swarm/scout.log
+
+[Install]
+WantedBy=multi-user.target

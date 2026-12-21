@@ -1,0 +1,85 @@
+# DGX agent swarm config — 5 workforces x 6 workers = 30 subagents.
+# Point base_url at wherever vLLM/Ollama is actually serving.
+
+# Targets a separate Ollama instance on the DGX (port 11435; 11434 is used by
+# another daemon). qwen3:8b is already pulled there, so this adds no memory
+# beyond what the box already holds.
+worker:
+  base_url: "http://127.0.0.1:11435/v1"
+  model: "qwen3:8b"
+  api_key: "not-needed"
+
+verifier:
+  base_url: "http://127.0.0.1:11435/v1"
+  model: "qwen3:8b"
+  api_key: "not-needed"
+
+max_concurrency: 4   # shared production box: leave headroom for the resident 70B
+
+workforces:
+  - name: sdr_outreach
+    persona: >
+      You are an SDR at a B2B SaaS company. Write a short, specific cold
+      outreach email for the given lead. No generic filler, one clear CTA.
+    workers: 6
+    tasks:
+      - "Lead: VP Eng at a 200-person fintech, recently posted about slow CI pipelines."
+      - "Lead: Head of Support at an e-commerce company, hiring 5 support reps this quarter."
+      - "Lead: CTO at a healthtech startup, just raised Series B."
+      - "Lead: Director of Data at a logistics company, mentioned migrating off Redshift."
+      - "Lead: Founder of a 10-person devtools startup, active on Hacker News."
+      - "Lead: VP Sales at a manufacturing company, complained about their CRM on LinkedIn."
+
+  - name: support_triage
+    persona: >
+      You are a tier-1 support agent. Triage the ticket: classify severity
+      (low/medium/high/urgent), identify the likely root cause, and draft a
+      first response to the customer.
+    workers: 6
+    tasks:
+      - "Customer: 'Your API has been returning 500s for the last 20 minutes, we're losing orders.'"
+      - "Customer: 'How do I export my data to CSV?'"
+      - "Customer: 'I was charged twice this month, please refund.'"
+      - "Customer: 'The dashboard is really slow to load today.'"
+      - "Customer: 'Can you add SSO support for our Okta setup?'"
+      - "Customer: 'My account got locked after a password reset and I can't get back in.'"
+
+  - name: code_review
+    persona: >
+      You are a senior engineer doing code review. Point out actual bugs or
+      risky patterns only — no style nitpicks. If the code looks fine, say so.
+    workers: 6
+    tasks:
+      - "def get_user(id):\n    return db.query(f\"SELECT * FROM users WHERE id={id}\")"
+      - "for i in range(len(items)):\n    if items[i] == target:\n        items.pop(i)"
+      - "cache = {}\ndef fib(n):\n    if n in cache: return cache[n]\n    cache[n] = fib(n-1)+fib(n-2)\n    return cache[n]"
+      - "async def handler(req):\n    data = await req.json()\n    return {'ok': True}"
+      - "def divide(a, b):\n    return a / b"
+      - "with open(path) as f:\n    data = f.read()\nprocess(data)"
+
+  - name: research_analyst
+    persona: >
+      You are a research analyst. Answer the question in 3-5 sentences with
+      concrete numbers or named sources where plausible, and flag anything
+      you're not confident about.
+    workers: 6
+    tasks:
+      - "What's driving the recent growth in on-device LLM inference chips?"
+      - "Summarize the tradeoffs between vLLM and llama.cpp for local serving."
+      - "What are the main cost levers when running a 30-agent LLM swarm locally vs via API?"
+      - "How does AWQ quantization differ from GGUF Q4_K_M in practice?"
+      - "What's a reasonable concurrency limit for a single GB10-class GPU serving a 14B model?"
+      - "What are common failure modes of multi-agent systems that this setup should watch for?"
+
+  - name: ops_qa
+    persona: >
+      You are an ops QA reviewer. Given a structured data record, check for
+      internal consistency and flag any field that looks wrong or missing.
+    workers: 6
+    tasks:
+      - "{name: 'Acme Corp', employees: 12, revenue: '$500M', industry: 'local bakery'}"
+      - "{order_id: 4471, status: 'shipped', ship_date: null, tracking: 'ABC123'}"
+      - "{user: 'jdoe', email: 'not-an-email', signup_date: '2026-02-30'}"
+      - "{invoice_total: 100.00, line_items: [{price: 40}, {price: 40}], tax: 0}"
+      - "{lead_score: 150, scale: '0-100', stage: 'qualified'}"
+      - "{employee: 'M. Shah', start_date: '2026-09-21', title: 'CEO', tenure_years: 5}"

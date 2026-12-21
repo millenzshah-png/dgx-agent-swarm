@@ -1,0 +1,38 @@
+# Scout: 24/7 parks & rec discovery via self-hosted SearXNG + local Qwen.
+
+searxng_url: "http://localhost:8888"
+
+# A separate Ollama instance on the DGX (port 11435, not the default 11434).
+model:
+  base_url: "http://127.0.0.1:11435/v1"
+  model: "qwen3:8b"
+  api_key: "not-needed"
+
+db_path: "scout.db"
+
+crawl:
+  user_agent: "RoundaboutCourtsScout/0.1 (+you@example.com)"   # put your own contact address here
+  per_domain_delay_sec: 15      # minimum gap between hits on the same host
+  between_queries_sec: 30
+  cycle_interval_sec: 3600      # wait this long after finishing all queries
+  request_timeout_sec: 20
+  max_results_per_query: 10
+  min_text_chars: 300           # skip pages too thin to extract anything from
+
+# {state} is substituted for each entry in `states`.
+query_templates:
+  - '"parks and recreation" department {state} director email'
+  - '{state} "parks and recreation" basketball court resurfacing'
+  - '{state} "parks and rec" capital improvement plan basketball court'
+  - 'site:.gov "parks and recreation" {state} "director of parks"'
+  - '{state} parks recreation bond measure playground court funding'
+
+states:
+  - Ohio
+  - Michigan
+  - Indiana
+  - Pennsylvania
+  - Illinois
+  - Wisconsin
+  - Minnesota
+  - Missouri
